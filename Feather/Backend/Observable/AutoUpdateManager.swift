@@ -453,6 +453,13 @@ final class AutoUpdateManager: ObservableObject {
 			renewed.insert(uuid)
 			UserDefaults.standard.set(Array(renewed), forKey: Keys.renewedUUIDs)
 		}
+
+		// Staleness watchdog: anything still dangerously close to expiry after the
+		// renewal pass means background renewal never landed in time — warn, because
+		// no failure event would otherwise surface it.
+		for warning in BSRenewalWatchdog.check(apps: _fetchSignedApps(), autoRenewEnabled: isAutoRenewEnabled) {
+			notify(title: warning.title, body: warning.body, identifier: warning.identifier)
+		}
 	}
 
 	private func _healthiestCertificate(excluding: CertificatePair?) -> CertificatePair? {
