@@ -30,6 +30,12 @@ final class Storage: ObservableObject {
 		_loadPersistentStoreAggressively()
 		container.viewContext.automaticallyMergesChangesFromParent = true
 		container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+
+		// harden(phase 3): move any lingering plaintext .p12 passwords into the
+		// Keychain. Idempotent; a no-op after the first successful run.
+		if !inMemory {
+			migrateCertificatePasswordsToKeychain()
+		}
 	}
 
 	var context: NSManagedObjectContext {

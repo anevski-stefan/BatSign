@@ -578,7 +578,7 @@ struct SigningCertificate {
 	init(certificate: CertificatePair) {
 		self.provisionPath = Storage.shared.getFile(.provision, from: certificate)?.path ?? ""
 		self.certificatePath = Storage.shared.getFile(.certificate, from: certificate)?.path ?? ""
-		self.password = certificate.password ?? ""
+		self.password = certificate.resolvedPassword ?? ""
 	}
 }
 

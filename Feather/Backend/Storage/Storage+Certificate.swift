@@ -25,7 +25,7 @@ extension Storage {
 			let new = CertificatePair(context: self.context)
 			new.uuid = uuid
 			new.date = Date()
-			new.password = password
+			new.password = nil // secret goes to the Keychain, never plaintext CoreData
 			new.ppQCheck = ppq
 			new.expiration = expiration
 			new.nickname = nickname
@@ -34,6 +34,11 @@ extension Storage {
 			if saveError != nil {
 				self.context.delete(new)
 			} else {
+				// Store the .p12 password in the Keychain, keyed by this cert's uuid,
+				// before any read path (revokage check / signing) needs it.
+				if let password, !password.isEmpty {
+					try? KeychainStore.setCertificatePassword(password, certUUID: uuid)
+				}
 				// Only start async work for a certificate that actually exists in
 				// the store. Otherwise the callback can retain a deleted object and
 				// later try to save it after the insert failed.
@@ -48,6 +53,10 @@ extension Storage {
 	func deleteCertificate(for cert: CertificatePair) {
 		if let url = getUuidDirectory(for: cert) {
 			try? FileManager.default.removeItem(at: url)
+		}
+		// Intentional removal of the owning object: drop its Keychain secret too.
+		if let uuid = cert.uuid {
+			try? KeychainStore.removeCertificatePassword(certUUID: uuid)
 		}
 		context.delete(cert)
 		saveContext()
@@ -73,7 +82,7 @@ extension Storage {
 		Zsign.checkRevokage(
 			provisionPath: Storage.shared.getFile(.provision, from: cert)?.path ?? "",
 			p12Path: Storage.shared.getFile(.certificate, from: cert)?.path ?? "",
-			p12Password: cert.password ?? ""
+			p12Password: cert.resolvedPassword ?? ""
 		) { (status, _, _) in
 			if status == 1 {
 				DispatchQueue.main.async {
