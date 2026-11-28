@@ -876,6 +876,28 @@ final class AutoSignManager: ObservableObject {
 			LiveStatus.addAlias(signedIdentifier, for: identifier)
 		}
 
+		// Phase 7: verify the signed artifact before install. A corrupt-but-
+		// "successful" sign must not be handed to iOS — and must not retire the
+		// working build. Returning here skips both the install and _retireBuilds,
+		// so the existing app and its Library row stay exactly as they were.
+		if case .failure(let reason) = BSSignedBundleVerifier.verify(appBundle: Storage.shared.getAppDirectory(for: newest)) {
+			lastErrorMessage = "Signed app failed verification: \(reason)"
+			ActivityLog.shared.log(.failed, app: newest.name ?? identifier, detail: "\(reason)")
+			AutoUpdateManager.shared.notify(
+				title: "Couldn't Install \(newest.name ?? "App")",
+				body: "The signed app failed a safety check and was not installed. Your existing app is unchanged.",
+				identifier: "signos.verify.\(newest.uuid ?? job.appUUID)"
+			)
+			LiveStatus.finish(
+				success: false,
+				appName: newest.name ?? "App",
+				detail: "Failed verification: \(reason)",
+				appID: identifier
+			)
+			AutoUpdateManager.shared.updateBadgeFromState()
+			return
+		}
+
 		switch job.reason {
 		case .renewal:
 			ActivityLog.shared.log(.renewed, app: newest.name ?? identifier)
