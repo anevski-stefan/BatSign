@@ -454,6 +454,17 @@ final class AutoUpdateManager: ObservableObject {
 			UserDefaults.standard.set(Array(renewed), forKey: Keys.renewedUUIDs)
 		}
 
+		// Hygiene: drop renewed-marks for uuids that no longer exist — a successful
+		// re-sign rotates the app to a fresh uuid and retires the old one, so without
+		// this the set accumulates dead uuids without bound. A uuid that is still
+		// live and marked stays, so a renewal enqueued this pass is not re-enqueued
+		// before its async re-sign completes.
+		let liveUUIDs = Set(_fetchSignedApps().compactMap { $0.uuid })
+		let prunedRenewed = renewed.intersection(liveUUIDs)
+		if prunedRenewed != renewed {
+			UserDefaults.standard.set(Array(prunedRenewed), forKey: Keys.renewedUUIDs)
+		}
+
 		// Staleness watchdog: anything still dangerously close to expiry after the
 		// renewal pass means background renewal never landed in time — warn, because
 		// no failure event would otherwise surface it.
