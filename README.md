@@ -114,15 +114,37 @@ produces `packages/BatSign.ipa`. You need Xcode 26 or newer on a Mac. The Zsign 
 IDeviceKitten dependencies come in as submodules, so clone with
 `--recurse-submodules` or run `git submodule update --init --recursive` first.
 
+> **Build note:** a fresh Swift Package resolution currently pulls a `SWCompression`
+> that requires iOS 17, while the project targets iOS 16. If a build fails on that,
+> build with `IPHONEOS_DEPLOYMENT_TARGET=17.0` or pin `SWCompression` to a 16-compatible
+> version.
+
+## Hardening (`harden` branch)
+
+This fork hardens the auto-refresh and signing paths so a signed app survives
+unattended. Full rationale is in each commit; the acceptance tests are in
+[docs/TESTING.md](docs/TESTING.md) and the change list in [CHANGELOG.md](CHANGELOG.md).
+
+- **Secrets in the Keychain** — the certificate `.p12` password no longer lives in
+  plaintext Core Data; it is migrated into the Keychain on first launch.
+- **Verify before install** — a signed bundle is structurally checked before it is
+  handed to iOS, so a corrupt sign cannot replace a working app.
+- **Staleness watchdog** — if a signature nears expiry without renewing (iOS starving
+  the background task), you are warned in time instead of expiring silently.
+- **Self-update from your own release** — the source manifest points at this fork.
+
+The free-account install-limit reset was intentionally left out — see the CHANGELOG.
+
 ## Adding the source
 
-The built-in source points at this repository:
+The source points at this fork's releases:
 
 ```
-https://raw.githubusercontent.com/8yy/BatSign/main/app-repo.json
+https://raw.githubusercontent.com/anevski-stefan/BatSign/main/app-repo.json
 ```
 
-Any AltStore-format source works the same way.
+Any AltStore-format source works the same way. For self-update to fire, publish a
+release IPA on this fork and bump the manifest `version` above the installed one.
 
 ## Community
 
