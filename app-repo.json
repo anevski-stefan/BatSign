@@ -1,14 +1,14 @@
 {
   "name": "BatSign Source",
   "identifier": "com.batsign.repo",
-  "iconURL": "https://github.com/8yy/BatSign/raw/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png",
-  "website": "https://github.com/8yy/BatSign",
+  "iconURL": "https://github.com/anevski-stefan/BatSign/raw/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png",
+  "website": "https://github.com/anevski-stefan/BatSign",
   "apps": [
     {
       "name": "BatSign",
       "bundleIdentifier": "app.batsign.ios",
       "developerName": "@ihateios",
-      "iconURL": "https://github.com/8yy/BatSign/raw/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png",
+      "iconURL": "https://github.com/anevski-stefan/BatSign/raw/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png",
       "localizedDescription": "BatSign is an on-device signing store with App Store-style automatic updates, background signing and certificate renewal. Built on the open-source Feather project.",
       "subtitle": "Automatic signing store",
       "tintColor": "0a84ff",
@@ -17,7 +17,7 @@
           "version": "0.0.4",
           "date": "2026-10-10T12:04:38Z",
           "size": 16413210,
-          "downloadURL": "https://github.com/8yy/BatSign/releases/download/v0.0.4/BatSign.ipa"
+          "downloadURL": "https://github.com/anevski-stefan/BatSign/releases/download/v0.0.4/BatSign.ipa"
         }
       ],
       "appPermissions": {},
@@ -25,7 +25,7 @@
       "version": "0.0.4",
       "versionDate": "2026-10-10T12:04:38Z",
       "size": 16413210,
-      "downloadURL": "https://github.com/8yy/BatSign/releases/download/v0.0.4/BatSign.ipa",
+      "downloadURL": "https://github.com/anevski-stefan/BatSign/releases/download/v0.0.4/BatSign.ipa",
       "website": ""
     }
   ],
